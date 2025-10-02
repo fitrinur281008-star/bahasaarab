@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>Urutkan Kata Bahasa Arab</title>
+  <style>
+    body {
+      background-color: #d0f0c0; /* Hijau muda */
+      font-family: sans-serif;
+      padding: 20px;
+      text-align: center;
+    }
+    .word-container, .drop-area {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+    .word {
+      background-color: #fff;
+      border: 1px solid #aaa;
+      padding: 10px 15px;
+      margin: 5px;
+      cursor: grab;
+      font-size: 24px;
+    }
+    .drop-area {
+      min-height: 80px;
+      border: 2px dashed #888;
+      background-color: #f9f9f9;
+      padding: 10px;
+    }
+    textarea {
+      width: 100%;
+      height: 80px;
+      font-size: 24px;
+      direction: rtl;
+      padding: 10px;
+    }
+    button {
+      margin: 10px;
+      padding: 10px 20px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    #feedback {
+      font-size: 20px;
+      margin-top: 15px;
+      color: #333;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Urutkan Kata Bahasa Arab</h2>
+  <p>Drag & Drop kata-kata ke area di bawah dari kanan ke kiri</p>
+
+  <div class="word-container" id="wordContainer"></div>
+
+  <div class="drop-area" id="dropArea"></div>
+
+  <textarea id="resultText" readonly></textarea><br>
+
+  <button onclick="checkAnswer()">Hasil</button>
+  <button onclick="resetAll()">Reset</button>
+
+  <div id="feedback"></div>
+
+  <script>
+    const correctOrder = ["أَذْهَبُ", "إِلَى", "المَدْرَسَة", "مَشْيًا", "عَلَى", "الأَقْدَام", "صَبَاحًا", "مُبَكِّرًا"];
+    let shuffledWords = [];
+
+    function shuffleArray(array) {
+      let newArray = array.slice();
+      for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+      }
+      return newArray;
+    }
+
+    function renderWords() {
+      const container = document.getElementById('wordContainer');
+      container.innerHTML = '';
+      shuffledWords = shuffleArray(correctOrder);
+      shuffledWords.forEach((word, index) => {
+        const div = document.createElement('div');
+        div.className = 'word';
+        div.textContent = word;
+        div.setAttribute('draggable', 'true');
+        div.dataset.word = word;
+        div.addEventListener('dragstart', dragStart);
+        container.appendChild(div);
+      });
+    }
+
+    function dragStart(e) {
+      e.dataTransfer.setData('text/plain', e.target.dataset.word);
+      e.dataTransfer.effectAllowed = "move";
+    }
+
+    function allowDrop(e) {
+      e.preventDefault();
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      const word = e.dataTransfer.getData('text/plain');
+      const textarea = document.getElementById('resultText');
+      if (textarea.value.length > 0) {
+        textarea.value += " - " + word;
+      } else {
+        textarea.value = word;
+      }
+
+      // Remove the word from display
+      const wordElements = document.querySelectorAll('.word');
+      wordElements.forEach(el => {
+        if (el.dataset.word === word) {
+          el.remove();
+        }
+      });
+    }
+
+    function checkAnswer() {
+      const input = document.getElementById('resultText').value.trim();
+      const userWords = input.split(" - ");
+      const isCorrect = JSON.stringify(userWords) === JSON.stringify(correctOrder);
+      const feedback = document.getElementById('feedback');
+      if (isCorrect) {
+        feedback.textContent = "Hebat. Jawaban anda Benar";
+        feedback.style.color = "green";
+      } else {
+        feedback.textContent = "Maaf jawaban anda Salah, ulangi lagi";
+        feedback.style.color = "red";
+      }
+    }
+
+    function resetAll() {
+      document.getElementById('resultText').value = '';
+      document.getElementById('feedback').textContent = '';
+      renderWords();
+    }
+
+    document.getElementById('dropArea').addEventListener('dragover', allowDrop);
+    document.getElementById('dropArea').addEventListener('drop', handleDrop);
+
+    renderWords();
+  </script>
+
+</body>
+</html>
